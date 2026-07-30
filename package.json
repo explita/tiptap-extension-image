@@ -1,0 +1,73 @@
+{
+  "name": "@explita/tiptap-extension-image",
+  "version": "0.1.0",
+  "description": "A framework-agnostic TipTap v3 image extension with upload placeholders, drag-and-drop uploads, resizing, alignment controls, and external image sources.",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "require": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/explita/tiptap-extension-image.git"
+  },
+  "homepage": "https://github.com/explita/tiptap-extension-image#readme",
+  "bugs": {
+    "url": "https://github.com/explita/tiptap-extension-image/issues"
+  },
+  "scripts": {
+    "clean": "rimraf dist",
+    "build": "npm run clean && tsc",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "tiptap",
+    "tiptap extension",
+    "image",
+    "upload",
+    "image upload",
+    "picker",
+    "image picker",
+    "resize-image",
+    "resizable image",
+    "align image",
+    "prosemirror",
+    "prosemirror-extension",
+    "rich-text-editor",
+    "editor",
+    "wysiwyg",
+    "image-node",
+    "image-resize",
+    "react-editor"
+  ],
+  "author": "explita",
+  "license": "MIT",
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "^24",
+    "rimraf": "^6.0.1",
+    "typescript": "^7.0.2"
+  },
+  "peerDependencies": {
+    "@tiptap/core": "^3",
+    "@tiptap/pm": "^3"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ]
+}
