@@ -56,6 +56,8 @@ export interface ImageExtOptions {
         directions?: ResizableNodeViewDirection[];
         minWidth?: number;
         minHeight?: number;
+        maxWidth?: number;
+        maxHeight?: number;
         preserveAspectRatio?: boolean;
       }
     | false;
@@ -63,8 +65,16 @@ export interface ImageExtOptions {
   /**
    * Enable paste detection for image files.
    * When `true`, pasted image files are intercepted, a progress placeholder is
-   * inserted at the cursor, and the file is uploaded via {@link onUpload}.
+   * inserted at the cursor, and the file is uploaded via {@link onUpload}
+   * (or encoded as base64 data URIs when {@link allowBase64} is `true`).
    * @default false
    */
   pasteImages?: boolean;
+
+  /**
+   * Explicit opt-in to fall back to base64 data URIs when {@link onUpload} is `null`.
+   * Applies to click-to-upload, drag-and-drop, and clipboard paste.
+   * @default false
+   */
+  allowBase64?: boolean;
 }

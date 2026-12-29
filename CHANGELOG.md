@@ -5,6 +5,28 @@ All notable changes to this package will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-29
+
+### Added
+
+- **Drop images anywhere**: `handleDrop` support in `imagePastePlugin` lets users drop image files anywhere in the editor when `onUpload` or `allowBase64` is enabled.
+- **Opt-in base64 fallback (`allowBase64`)**: Explicit `allowBase64?: boolean` option (default `false`) falls back to inline base64 data URIs when `onUpload` is `null` across click-to-upload, drag-and-drop, and clipboard paste.
+- **Resize `maxWidth` / `maxHeight` options**: Added optional `maxWidth` and `maxHeight` bounds to `ImageExtOptions.resize`, forwarded to `ResizableNodeView` and used to proportionally scale unsized images on load (defaulting to `680px × 600px` to prevent pagination overflow).
+- **Hover toolbar Delete button & active alignment state**: Added a trash/delete button and visual active highlight for the current alignment mode (`Inline`, `Left`, `Center`, `Right`).
+- **Inline Alt Text editor**: Added an `ALT` button on the hover toolbar to edit image `alt` text inline without leaving the document.
+- **Broken image fallback**: Shows a styled fallback message with alt text when an `<img>` fails to load (`onerror`), while keeping toolbar actions available.
+- **External library picker button**: Wired the `onPick` option to render a **Browse library** button on the upload placeholder.
+- **Plain `<img>` parsing & alignment serialization**: Added fallback `<img[src]>` parsing and `data-align`/inline float & dimension serialization in `renderHTML`.
+
+### Fixed
+
+- **Stale `node` closure in `update`/`onUpdate`**: Tracked `currentNode` across placeholder, plain image, and `ResizableNodeView` updates so repeated alignment and attribute changes always sync to the DOM.
+- **Concurrent paste race & reversed order**: Tagged each paste placeholder with a unique `uploadId`, inserted multi-image uploads in original order via `tr.replaceWith`, and surfaced `"No images returned"` errors instead of leaving placeholders stuck.
+- **Pagination & alignment layout**: Switched `[data-resize-container]` from `display: flex` to `display: block` and `[data-resize-wrapper]` to `display: inline-block; max-width: 100%; line-height: 0;` to avoid BFC float shifts.
+- **Cached image sizing**: Invoked `applyNaturalSize()` immediately when `img.complete && img.naturalWidth > 0`.
+- **Dynamic `inline()` / `group()` schema**: Derived node schema behavior from `this.options.inline`.
+- **Drop validation, click guard & accessibility**: Validated all dropped files (not just `files[0]`), guarded placeholder `mousedown` to left-click (`button === 0`), changed the placeholder close control from `<span>` to `<button>`, and forwarded `width`/`height` across upload, pick, and paste.
+
 ## [0.1.0] - 2026-07-30
 
 ### Added
