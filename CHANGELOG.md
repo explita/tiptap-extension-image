@@ -5,6 +5,15 @@ All notable changes to this package will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.1] - 2026-12-30
+
+### Fixed
+
+- **Hover toolbar boundary clamping**: Added `reposition()` so the floating toolbar flips cleanly inside the editor/viewport edges (left/right and bottom).
+- **Portaled `ALT` editor**: Moved the inline `ALT` editor popover to `document.body` (`position: fixed`, boundary-clamped, outside-click dismissal, cleaned up on `destroy()`), fixing focus loss on repeat edits and preventing text selection inside the input from dragging the image node.
+- **Prevent typing from replacing a selected image**: Added an `image-replace-guard` ProseMirror plugin so printable keys and `Enter` on a selected image insert text/a new paragraph after the image instead of overwriting it (`Backspace`/`Delete` still delete normally).
+- **Avoid forced `NodeSelection` on toolbar updates**: Updated `setAlign()` and `saveAlt()` to use `tr.setNodeMarkup(...)` directly and added `stopEvent` for toolbar elements on both plain and `ResizableNodeView` views.
+
 ## [0.3.0] - 2026-12-30
 
 ### Added

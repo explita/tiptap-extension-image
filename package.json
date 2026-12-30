@@ -1,6 +1,6 @@
 {
   "name": "@explita/tiptap-extension-image",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "A framework-agnostic TipTap image extension with upload placeholders, drag-and-drop uploads, resizing, alignment controls, and external image sources.",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

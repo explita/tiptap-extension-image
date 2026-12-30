@@ -1,4 +1,5 @@
 import { Node, mergeAttributes, ResizableNodeView } from "@tiptap/core";
+import { NodeSelection, Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { imagePastePlugin } from "./plugins/image-paste.js";
 import type { ImageAsset, ImageExtOptions } from "./types/index.js";
@@ -311,6 +312,7 @@ export const Image = Node.create<ImageExtOptions>({
 
         wrapper.addEventListener("mouseenter", () => {
           toolbar.element.style.display = "flex";
+          toolbar.reposition();
         });
         wrapper.addEventListener("mouseleave", () => {
           if (!toolbar.isEditingAlt()) toolbar.element.style.display = "none";
@@ -332,7 +334,12 @@ export const Image = Node.create<ImageExtOptions>({
           },
 
           destroy() {
-            // noop
+            toolbar.destroy();
+          },
+
+          stopEvent(event: Event) {
+            const target = event.target as HTMLElement | null;
+            return Boolean(target && toolbar.element.contains(target));
           },
 
           ignoreMutation() {
@@ -414,6 +421,7 @@ export const Image = Node.create<ImageExtOptions>({
       wrapperEl.appendChild(toolbar.element);
       wrapperEl.addEventListener("mouseenter", () => {
         toolbar.element.style.display = "flex";
+        toolbar.reposition();
       });
       wrapperEl.addEventListener("mouseleave", () => {
         if (!toolbar.isEditingAlt()) toolbar.element.style.display = "none";
@@ -470,15 +478,80 @@ export const Image = Node.create<ImageExtOptions>({
         return true;
       };
 
+      (nodeView as { stopEvent?: (event: Event) => boolean }).stopEvent = (
+        event: Event,
+      ) => {
+        const target = event.target as HTMLElement | null;
+        return Boolean(target && toolbar.element.contains(target));
+      };
+
+      const origDestroy = nodeView.destroy.bind(nodeView);
+      nodeView.destroy = () => {
+        toolbar.destroy();
+        origDestroy();
+      };
+
       return nodeView;
     };
   },
 
   addProseMirrorPlugins() {
+    const guardPlugin = new Plugin({
+      key: new PluginKey("image-replace-guard"),
+      props: {
+        handleTextInput(view, _from, _to, text) {
+          const { selection, schema } = view.state;
+          if (
+            !(selection instanceof NodeSelection) ||
+            selection.node.type.name !== "image"
+          ) {
+            return false;
+          }
+          const after = selection.to;
+          if (selection.node.isInline) {
+            view.dispatch(
+              view.state.tr.insertText(text, after, after).scrollIntoView(),
+            );
+            return true;
+          }
+          const paragraphType = schema.nodes.paragraph;
+          if (!paragraphType) return false;
+          const p = paragraphType.create(null, schema.text(text));
+          const tr = view.state.tr.insert(after, p);
+          const cursorPos = Math.min(after + 1 + text.length, tr.doc.content.size);
+          tr.setSelection(TextSelection.create(tr.doc, cursorPos));
+          view.dispatch(tr.scrollIntoView());
+          return true;
+        },
+        handleKeyDown(view, event) {
+          if (event.key !== "Enter") return false;
+          const { selection, schema } = view.state;
+          if (
+            !(selection instanceof NodeSelection) ||
+            selection.node.type.name !== "image" ||
+            selection.node.isInline
+          ) {
+            return false;
+          }
+          const paragraphType = schema.nodes.paragraph;
+          if (!paragraphType) return false;
+          const p = paragraphType.createAndFill();
+          if (!p) return false;
+          const after = selection.to;
+          const tr = view.state.tr.insert(after, p);
+          const cursorPos = Math.min(after + 1, tr.doc.content.size);
+          tr.setSelection(TextSelection.create(tr.doc, cursorPos));
+          view.dispatch(tr.scrollIntoView());
+          return true;
+        },
+      },
+    });
+
     const uploadFn = resolveUploadFn(this.options);
-    if (!uploadFn) return [];
+    if (!uploadFn) return [guardPlugin];
 
     return [
+      guardPlugin,
       imagePastePlugin(uploadFn, {
         paste: Boolean(this.options.pasteImages),
         drop: true,
