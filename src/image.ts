@@ -58,6 +58,7 @@ export const Image = Node.create<ImageExtOptions>({
       inline: true,
       onUpload: null,
       onPick: null,
+      onDelete: null,
       HTMLAttributes: {},
       resize: false,
       pasteImages: false,
@@ -197,6 +198,7 @@ export const Image = Node.create<ImageExtOptions>({
     const resize = this.options.resize;
     const uploadFn = resolveUploadFn(this.options);
     const pickFn = this.options.onPick;
+    const onDelete = this.options.onDelete ?? null;
     const inline = this.options.inline;
 
     return ({ node, getPos, editor, HTMLAttributes }) => {
@@ -294,6 +296,7 @@ export const Image = Node.create<ImageExtOptions>({
           editor,
           getPos,
           getNode: () => currentNode,
+          onDelete,
         });
         wrapper.appendChild(toolbar.element);
 
@@ -406,6 +409,7 @@ export const Image = Node.create<ImageExtOptions>({
         editor,
         getPos,
         getNode: () => currentNode,
+        onDelete,
       });
       wrapperEl.appendChild(toolbar.element);
       wrapperEl.addEventListener("mouseenter", () => {

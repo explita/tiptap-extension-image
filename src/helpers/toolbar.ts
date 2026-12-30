@@ -1,5 +1,6 @@
 import type { Editor } from "@tiptap/core";
 import type { Node as PMNode } from "@tiptap/pm/model";
+import type { ImageAsset } from "../types/index.js";
 import {
   createToolbarButtons,
   setToolbarButtonActive,
@@ -15,8 +16,9 @@ export function buildAlignmentToolbar(params: {
   editor: Editor;
   getPos: () => number | undefined;
   getNode: () => PMNode;
+  onDelete?: ((asset: ImageAsset) => void | Promise<void>) | null;
 }): AlignmentToolbarHandle {
-  const { editor, getPos, getNode } = params;
+  const { editor, getPos, getNode, onDelete } = params;
 
   const bar = document.createElement("div");
   bar.style.cssText =
@@ -148,10 +150,26 @@ export function buildAlignmentToolbar(params: {
     e.stopPropagation();
     const pos = getPos();
     if (typeof pos !== "number") return;
+    const node = getNode();
+    const asset: ImageAsset = {
+      src: node.attrs.src ?? "",
+      alt: node.attrs.alt ?? undefined,
+      title: node.attrs.title ?? undefined,
+      width: node.attrs.width ?? undefined,
+      height: node.attrs.height ?? undefined,
+      id: node.attrs.id ?? undefined,
+      mimeType: node.attrs.mimeType ?? undefined,
+      size: node.attrs.size ?? undefined,
+    };
     editor.commands.deleteRange({
       from: pos,
-      to: pos + getNode().nodeSize,
+      to: pos + node.nodeSize,
     });
+    if (onDelete && asset.src) {
+      void Promise.resolve(onDelete(asset)).catch(() => {
+        // Host handles deletion errors
+      });
+    }
   });
   row.appendChild(btns.deleteBtn);
 

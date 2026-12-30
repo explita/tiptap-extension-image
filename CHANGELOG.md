@@ -5,6 +5,12 @@ All notable changes to this package will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-30
+
+### Added
+
+- **`onDelete` callback**: Optional `onDelete?: (asset: ImageAsset) => void | Promise<void>` fired when an image is removed via the hover toolbar delete button, passing the image's `ImageAsset` metadata (`src`, `id`, `alt`, `title`, `width`, `height`, `mimeType`, `size`) so hosts can clean up files on their server or storage.
+
 ## [0.2.0] - 2026-12-29
 
 ### Added

@@ -41,6 +41,12 @@ export interface ImageExtOptions {
   onPick: (() => Promise<ImageAsset[] | null>) | null;
 
   /**
+   * Optional callback fired when an image is deleted via the hover toolbar.
+   * Useful for cleaning up files on your server/storage.
+   */
+  onDelete?: ((asset: ImageAsset) => void | Promise<void>) | null;
+
+  /**
    * HTML attributes to add to the rendered `<img>` element.
    * @default {}
    */

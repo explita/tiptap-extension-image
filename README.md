@@ -190,15 +190,18 @@ Image.configure({
 
 ## Configuration
 
-| Option           | Type                                                   | Default | Description                                                                                            |
-| ---------------- | ------------------------------------------------------ | ------- | ------------------------------------------------------------------------------------------------------ |
-| `inline`         | `boolean`                                              | `true`  | Dynamically controls the node's ProseMirror `inline()`/`group()` schema (`span` inline or `div` block) |
-| `onUpload`       | `((files: File[]) => Promise\<ImageAsset[]\>) \| null` | `null`  | Callback to upload files; used by click-to-upload, drag-and-drop, and `pasteImages`                    |
-| `onPick`         | `(() => Promise\<ImageAsset[] \| null\>) \| null`      | `null`  | Callback to pick from an external source (renders a **Browse library** button on the placeholder)      |
-| `HTMLAttributes` | `Record\<string, any\>`                                | `{}`    | Extra HTML attributes merged onto the `<img>` element                                                  |
-| `resize`         | `ResizeConfig \| false`                                | `false` | Configures drag-resize handles and min/max bounds (see below)                                          |
-| `pasteImages`    | `boolean`                                              | `false` | Intercepts clipboard image files and uploads them via `onUpload` (or base64 if `allowBase64: true`)    |
-| `allowBase64`    | `boolean`                                              | `false` | Explicit opt-in to fall back to base64 data URIs when `onUpload` is `null` (upload, drop, and paste)   |
+| Option           | Type                                                       | Default | Description                                                                                            |
+| ---------------- | ---------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------ |
+| `inline`         | `boolean`                                                  | `true`  | Dynamically controls the node's ProseMirror `inline()`/`group()` schema (`span` inline or `div` block) |
+| `onUpload`       | `((files: File[]) => Promise\<ImageAsset[]\>) \| null`     | `null`  | Callback to upload files; used by click-to-upload, drag-and-drop, and `pasteImages`                    |
+| `onPick`         | `(() => Promise\<ImageAsset[] \| null\>) \| null`          | `null`  | Callback to pick from an external source (renders a **Browse library** button on the placeholder)      |
+| `onDelete`       | `((asset: ImageAsset) => void \| Promise\<void\>) \| null` | `null`  | Optional callback fired when an image is deleted via the hover toolbar (for server/storage cleanup)    |
+| `HTMLAttributes` | `Record\<string, any\>`                                    | `{}`    | Extra HTML attributes merged onto the `<img>` element                                                  |
+| `resize`         | `ResizeConfig \| false`                                    | `false` | Configures drag-resize handles and min/max bounds (see below)                                          |
+| `pasteImages`    | `boolean`                                                  | `false` | Intercepts clipboard image files and uploads them via `onUpload` (or base64 if `allowBase64: true`)    |
+| `allowBase64`    | `boolean`                                                  | `false` | Explicit opt-in to fall back to base64 data URIs when `onUpload` is `null` (upload, drop, and paste)   |
+
+> **Note:** `onDelete` fires only when clicking the hover toolbar **Delete** button (not on keyboard `Backspace`/`Delete`), so pressing Undo (`Ctrl+Z` / `⌘Z`) after a keystroke won't restore an image pointing to a deleted URL. For full cleanup including keyboard deletions, diff image IDs/URLs on save.
 
 #
 
